@@ -14,7 +14,7 @@ O sistema opera em três camadas de abstração distintas:
 * Storage (Pager): A camada de baixo nível responsável por traduzir as requisições lógicas em operações físicas de leitura e escrita no arquivo binário.
 
 **Equipe:**
-Gabriel de Souza Colombo - 222014062
-Henrique Luz Martins - 200061691
-Marina Pimentel Moreno - 222014071
-Pedro Vale de Souza - 231038733
+* Gabriel de Souza Colombo - 222014062
+* Henrique Luz Martins - 200061691
+* Marina Pimentel Moreno - 222014071
+* Pedro Vale de Souza - 231038733
