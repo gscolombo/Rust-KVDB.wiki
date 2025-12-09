@@ -1,10 +1,19 @@
-Portabilidade
-O Rust possui excelente portabilidade. O gerenciador Cargo compila todas as dependências localmente. O nosso projeto roda consistentemente em Windows, Linux e macOS sem necessidade de alteração no código fonte ou instalação de bibliotecas externas no sistema operacional.
+**Desafios de Engenharia e Considerações Finais**
+O desenvolvimento de um Sistema Gerenciador de Banco de Dados envolve superar barreiras que vão além da simples codificação de algoritmos. Nesta seção, discutimos a portabilidade da solução e detalhamos os obstáculos técnicos mais significativos enfrentados pela equipe durante a transição do modelo de memória volátil para o armazenamento persistente.
 
-Qualidade da Definição
-A linguagem possui uma definição clara e padronizada, mantida pela Rust Foundation. A documentação oficial é vasta, o que facilitou a implementação de recursos complexos como a manipulação de arquivos binários.
+**Portabilidade e Definição da Linguagem**
+A consistência do ambiente de desenvolvimento foi um fator decisivo para a produtividade da equipe. O Rust demonstrou uma portabilidade excepcional ao abstrair as diferenças fundamentais entre os sistemas operacionais utilizados pelos integrantes do grupo. O gerenciador de pacotes Cargo foi capaz de compilar as dependências de baixo nível de forma transparente, garantindo que o mesmo código fonte funcionasse de maneira idêntica em ambientes Windows e Linux sem a necessidade de diretivas de compilação condicionais ou configurações manuais de ambiente.
 
-Desafios Enfrentados
-* Persistência de Ponteiros: O maior desafio técnico foi adaptar a lógica de B-Tree (que normalmente usa ponteiros de memória) para usar offsets de arquivo. Tivemos que implementar um sistema de atualização de referências onde, ao modificar um nó filho (Split/Insert), o pai precisa ser notificado do novo endereço em disco.
+Além disso, a qualidade da definição da linguagem e sua documentação oficial atuaram como um guia confiável. A especificação rigorosa do Rust impediu ambiguidades na implementação de recursos complexos, permitindo que a equipe confiasse no comportamento do compilador mesmo ao lidar com operações arriscadas de manipulação de arquivos binários.
 
-* Bug do Rebalanceamento: Durante o desenvolvimento, enfrentamos um problema crítico onde a árvore perdia a referência de nós após o split. Solucionamos alterando a assinatura das funções de inserção para propagar os novos IDs (u64) recursivamente até a raiz.
+**A Adaptação para o Modelo de Disco**
+O obstáculo técnico mais complexo do projeto foi a adaptação dos algoritmos clássicos de Árvore B para o paradigma de armazenamento secundário. Estruturas de dados recursivas são trivialmente implementadas em memória RAM, onde referências diretas podem ser passadas livremente entre funções. No entanto, o modelo de disco impõe uma barreira física onde os dados não estão imediatamente disponíveis.
+
+Tivemos que reformular a lógica de recursão para operar com identificadores de página em vez de referências de memória. Isso exigiu uma mudança mental significativa, pois cada passo de navegação na árvore passou a envolver operações explícitas de carregamento e deserialização de estado. A gestão do ciclo de vida desses objetos temporários, respeitando as regras estritas de posse de memória do Rust, foi um desafio de arquitetura que exigiu diversas iterações até atingir a estabilidade.
+
+**O Caso do Rebalanceamento em Arquitetura Incremental**
+Durante a fase final de validação do sistema, identificamos e solucionamos um defeito crítico na lógica de persistência que ocorria apenas sob carga intensa de inserções. O problema manifestava-se como a perda silenciosa de dados após o crescimento da árvore.
+
+A investigação revelou uma falha sutil na interação entre o algoritmo de divisão de nós e a nossa arquitetura de escrita incremental. Como o sistema nunca sobrescreve dados antigos para garantir a segurança contra falhas, sempre que um nó filho sofria uma divisão, as novas metades eram salvas em novos endereços físicos no final do arquivo. A falha residia no fato de que a função recursiva de inserção não estava propagando esse novo endereço de volta para o nó pai na hierarquia. Consequentemente, o nó pai mantinha uma referência obsoleta para a versão antiga do filho, ignorando as atualizações recentes.
+
+A solução definitiva envolveu a refatoração das assinaturas das funções de manipulação da árvore. Alteramos o contrato das funções de inserção para que elas obrigatoriamente retornassem o novo identificador da página modificada. Isso forçou a propagação da atualização endereço acima na cadeia de recursão, garantindo que a estrutura da árvore permanecesse consistente e íntegra mesmo após múltiplas operações de rebalanceamento e realocação de páginas no disco.
