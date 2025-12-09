@@ -1,4 +1,4 @@
-##**Visão Geral do Projeto**
+**##Visão Geral do Projeto**
 
 O Rust-KVDB é um Sistema Gerenciador de Banco de Dados (SGBD) do tipo Chave-Valor, com persistência em disco baseada em uma estrutura de B-Tree paginada.
 
