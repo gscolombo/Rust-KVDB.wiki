@@ -1,6 +1,15 @@
 **Análise da Linguagem:**
 Nesta seção, realizamos uma análise técnica aprofundada sobre como as características do Rust influenciaram a arquitetura do Rust-KVDB. Para contextualizar as decisões de engenharia, comparamos diretamente a nossa implementação com a abordagem tradicional que seria adotada caso tivéssemos utilizado a linguagem C, o padrão da indústria para sistemas de banco de dados.
 
+**Perfil do Usuário e Adequação ao Domínio**
+Antes de analisar os critérios técnicos, é fundamental definir quem utiliza a linguagem e para quem o projeto foi construído, pois isso valida a escolha tecnológica.
+
+**O Usuário Característico da Linguagem Rust**
+O perfil típico do programador Rust é o Engenheiro de Software de Sistemas. Este usuário atua no desenvolvimento de infraestrutura crítica, como motores de jogos, sistemas operacionais, navegadores web e bancos de dados. É um profissional que necessita do desempenho bruto do hardware (característica de C/C++), mas que não pode tolerar vulnerabilidades de segurança. A linguagem foi desenhada para este perfil: alguém que precisa de controle total sobre a memória e a CPU, mas exige ferramentas modernas para gerenciar a complexidade de grandes bases de código.
+
+**O Usuário do Projeto Rust-KVDB**
+O nosso projeto destina-se a desenvolvedores que necessitam de uma solução de persistência de dados embarcada e leve. Diferente de um usuário de PostgreSQL ou MySQL (que roda em um servidor dedicado), o usuário do Rust-KVDB deseja integrar um banco de dados diretamente dentro de sua aplicação, sem dependências externas complexas. Para este usuário, a integridade dos dados em caso de falha de energia e a previsibilidade de recursos são mais importantes do que a facilidade de prototipagem rápida, justificando o uso de Rust em detrimento de linguagens gerenciadas (como Java ou Python).
+
 **Confiabilidade e Segurança de Memória**
 A confiabilidade foi o fator determinante para o sucesso da implementação do nosso sistema de persistência. No desenvolvimento de bancos de dados em C, a manipulação de páginas de disco exige o uso extensivo de aritmética de ponteiros e acesso direto a buffers de memória. Um erro trivial no cálculo de um índice em C pode levar a acessos inválidos de memória, causando corrupção silenciosa dos dados ou o encerramento abrupto do programa.
 
